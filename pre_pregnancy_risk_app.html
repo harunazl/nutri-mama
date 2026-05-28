@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NutriMama — Pre-Pregnancy Risk Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #4a9e95;
+    --teal-light: #7ec8c0;
+    --teal-dark: #2d7a72;
+    --peach: #f5a78a;
+    --peach-light: #fdddd3;
+    --cream: #fdfaf6;
+    --sage: #c8ddd5;
+    --sage-light: #e8f3f0;
+    --text-dark: #2c3e35;
+    --text-mid: #4e6660;
+    --text-soft: #7a9490;
+    --white: #ffffff;
+    --green: #3fb87a;
+    --yellow: #f5c842;
+    --red: #e05a5a;
+    --shadow: 0 8px 40px rgba(45,122,114,0.10);
+    --shadow-sm: 0 2px 12px rgba(45,122,114,0.08);
+    --radius: 20px;
+    --radius-sm: 12px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── BACKGROUND DECORATION ── */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -120px; right: -120px;
+    width: 480px; height: 480px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--sage) 0%, transparent 70%);
+    opacity: .45;
+    pointer-events: none;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -100px; left: -100px;
+    width: 380px; height: 380px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--peach-light) 0%, transparent 70%);
+    opacity: .5;
+    pointer-events: none;
+  }
+
+  /* ── LAYOUT ── */
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    text-align: center;
+    padding: 48px 20px 36px;
+    position: relative;
+  }
+  .logo-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px; height: 64px;
+    background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+    border-radius: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 24px rgba(74,158,149,.35);
+    animation: floatIn .7s ease both;
+  }
+  .logo-icon svg { width: 34px; height: 34px; fill: white; }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--teal-dark);
+    letter-spacing: -.5px;
+    animation: floatIn .8s .1s ease both;
+  }
+  header h1 span { color: var(--peach); font-style: italic; }
+  header p {
+    margin-top: 8px;
+    font-size: .9rem;
+    color: var(--text-soft);
+    font-weight: 300;
+    animation: floatIn .8s .2s ease both;
+  }
+  .tagline {
+    display: inline-block;
+    margin-top: 12px;
+    background: var(--sage-light);
+    color: var(--teal-dark);
+    font-size: .78rem;
+    font-weight: 500;
+    padding: 5px 14px;
+    border-radius: 20px;
+    letter-spacing: .3px;
+    animation: floatIn .8s .3s ease both;
+  }
+
+  /* ── STEP INDICATOR ── */
+  .steps-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 28px 0 32px;
+    animation: floatIn .6s .4s ease both;
+  }
+  .step-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--sage);
+    transition: all .3s;
+  }
+  .step-dot.active { background: var(--teal); transform: scale(1.3); }
+  .step-dot.done { background: var(--teal-light); }
+  .step-line { width: 40px; height: 2px; background: var(--sage); border-radius: 2px; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 32px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    border: 1.5px solid rgba(200,221,213,.5);
+    animation: slideUp .5s ease both;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .card-icon {
+    width: 44px; height: 44px;
+    border-radius: 13px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .card-icon.green { background: #e8f8f0; }
+  .card-icon.blue  { background: #e3f5f3; }
+  .card-icon.pink  { background: #fde8e8; }
+  .card-icon svg { width: 22px; height: 22px; }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--text-dark);
+  }
+  .card-subtitle {
+    font-size: .78rem;
+    color: var(--text-soft);
+    margin-top: 2px;
+    font-weight: 300;
+  }
+
+  /* ── FORM ELEMENTS ── */
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .form-row.single { grid-template-columns: 1fr; }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .field label {
+    font-size: .78rem;
+    font-weight: 600;
+    color: var(--text-mid);
+    letter-spacing: .3px;
+    text-transform: uppercase;
+  }
+  .field label span {
+    font-weight: 300;
+    text-transform: none;
+    color: var(--text-soft);
+    margin-left: 4px;
+  }
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .input-wrap input, .input-wrap select {
+    width: 100%;
+    padding: 12px 50px 12px 16px;
+    border: 1.5px solid var(--sage);
+    border-radius: var(--radius-sm);
+    font-family: 'Poppins', sans-serif;
+    font-size: .9rem;
+    color: var(--text-dark);
+    background: var(--cream);
+    outline: none;
+    transition: border-color .25s, box-shadow .25s;
+    appearance: none;
+  }
+  .input-wrap select { padding-right: 16px; cursor: pointer; }
+  .input-wrap input:focus, .input-wrap select:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(74,158,149,.12);
+    background: white;
+  }
+  .unit {
+    position: absolute;
+    right: 14px;
+    font-size: .75rem;
+    font-weight: 600;
+    color: var(--text-soft);
+    pointer-events: none;
+  }
+  .hint {
+    font-size: .72rem;
+    color: var(--text-soft);
+    font-weight: 300;
+  }
+
+  /* ── TOGGLE (gejala vs hb) ── */
+  .toggle-group {
+    display: flex;
+    background: var(--sage-light);
+    border-radius: var(--radius-sm);
+    padding: 4px;
+    margin-bottom: 18px;
+  }
+  .toggle-btn {
+    flex: 1;
+    padding: 10px;
+    text-align: center;
+    font-family: 'Poppins', sans-serif;
+    font-size: .82rem;
+    font-weight: 500;
+    color: var(--text-soft);
+    border: none;
+    background: transparent;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all .25s;
+  }
+  .toggle-btn.active {
+    background: white;
+    color: var(--teal-dark);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* ── CHECKBOX GEJALA ── */
+  .gejala-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .gejala-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    background: var(--cream);
+    border: 1.5px solid var(--sage);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all .2s;
+    user-select: none;
+  }
+  .gejala-item:hover { border-color: var(--teal-light); background: var(--sage-light); }
+  .gejala-item input { display: none; }
+  .gejala-item .check-box {
+    width: 20px; height: 20px;
+    border: 2px solid var(--sage);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all .2s;
+  }
+  .gejala-item input:checked ~ .check-label-wrap .check-box,
+  .gejala-item.checked .check-box {
+    background: var(--teal);
+    border-color: var(--teal);
+  }
+  .gejala-item.checked .check-box::after {
+    content: '✓';
+    color: white;
+    font-size: .7rem;
+    font-weight: 700;
+  }
+  .gejala-item.checked { border-color: var(--teal-light); background: var(--sage-light); }
+  .gejala-name { font-size: .85rem; font-weight: 500; color: var(--text-dark); }
+  .gejala-sub  { font-size: .72rem; color: var(--text-soft); }
+
+  /* ── STATUS BADGES ── */
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: .72rem;
+    font-weight: 600;
+  }
+  .status-pill.normal  { background: #e8f8f0; color: #2a9d60; }
+  .status-pill.warning { background: #fff8e1; color: #b8860b; }
+  .status-pill.danger  { background: #fdeaea; color: #c0392b; }
+
+  /* ── BUTTON ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 15px 36px;
+    border-radius: var(--radius-sm);
+    font-family: 'Poppins', sans-serif;
+    font-size: .95rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all .25s;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+    color: white;
+    box-shadow: 0 6px 20px rgba(74,158,149,.35);
+    width: 100%;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(74,158,149,.45); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-secondary {
+    background: var(--sage-light);
+    color: var(--teal-dark);
+    width: 100%;
+  }
+  .btn-secondary:hover { background: var(--sage); }
+
+  /* ── RESULT PAGE ── */
+  .result-hero {
+    border-radius: var(--radius);
+    padding: 36px 32px;
+    text-align: center;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+    animation: slideUp .5s ease both;
+  }
+  .result-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: .08;
+    background-image: radial-gradient(circle at 20% 80%, white 0%, transparent 60%);
+  }
+  .result-hero.risk-low    { background: linear-gradient(135deg, #3fb87a, #27a060); }
+  .result-hero.risk-medium { background: linear-gradient(135deg, #f5c842, #e0a800); }
+  .result-hero.risk-high   { background: linear-gradient(135deg, #e05a5a, #c0392b); }
+  .risk-emoji { font-size: 3.2rem; margin-bottom: 10px; display: block; }
+  .risk-label {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 6px;
+  }
+  .risk-desc { font-size: .88rem; color: rgba(255,255,255,.85); font-weight: 300; }
+
+  /* ── PROGRESS RING ── */
+  .ring-wrap {
+    display: flex;
+    justify-content: center;
+    margin: 20px 0 10px;
+  }
+  .ring-svg { transform: rotate(-90deg); }
+  .ring-track { fill: none; stroke: var(--sage); stroke-width: 10; }
+  .ring-fill  { fill: none; stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 1.2s ease; }
+  .ring-label {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    fill: var(--text-dark);
+    text-anchor: middle;
+    dominant-baseline: middle;
+    transform: rotate(90deg) translateY(-50%);
+  }
+
+  /* ── METRIC CARDS ── */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+    animation: slideUp .5s .1s ease both;
+  }
+  .metric-card {
+    background: white;
+    border-radius: var(--radius-sm);
+    padding: 18px 14px;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    border: 1.5px solid var(--sage);
+    position: relative;
+    overflow: hidden;
+  }
+  .metric-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 0 0 10px 10px;
+  }
+  .metric-card.ok::after   { background: var(--green); }
+  .metric-card.warn::after { background: var(--yellow); }
+  .metric-card.bad::after  { background: var(--red); }
+  .metric-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--text-dark);
+  }
+  .metric-name { font-size: .72rem; color: var(--text-soft); font-weight: 500; margin-top: 2px; }
+  .metric-status { font-size: .7rem; font-weight: 600; margin-top: 6px; }
+  .metric-card.ok   .metric-status { color: var(--green); }
+  .metric-card.warn .metric-status { color: #b8860b; }
+  .metric-card.bad  .metric-status { color: var(--red); }
+
+  /* ── RECOMMENDATION ── */
+  .rec-section {
+    animation: slideUp .5s .2s ease both;
+  }
+  .rec-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .food-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .food-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    background: var(--cream);
+    border: 1.5px solid var(--sage);
+    border-radius: var(--radius-sm);
+    transition: transform .2s;
+  }
+  .food-card:hover { transform: translateY(-2px); }
+  .food-emoji { font-size: 1.8rem; flex-shrink: 0; }
+  .food-name { font-size: .85rem; font-weight: 600; color: var(--text-dark); }
+  .food-why  { font-size: .73rem; color: var(--text-soft); margin-top: 2px; }
+
+  /* ── TIPS ── */
+  .tip-list { list-style: none; }
+  .tip-list li {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--sage-light);
+    font-size: .87rem;
+    color: var(--text-mid);
+    line-height: 1.55;
+  }
+  .tip-list li:last-child { border-bottom: none; }
+  .tip-dot {
+    width: 24px; height: 24px;
+    background: var(--sage-light);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: .75rem;
+  }
+
+  /* ── FOOTER / RESET ── */
+  .action-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+    animation: slideUp .5s .35s ease both;
+  }
+  .action-row .btn { flex: 1; }
+
+  /* ── HIDDEN ── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes floatIn {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── MOBILE ── */
+  @media (max-width: 540px) {
+    header h1 { font-size: 1.7rem; }
+    .card { padding: 22px 18px; }
+    .form-row { grid-template-columns: 1fr; }
+    .metrics-grid { grid-template-columns: 1fr 1fr; }
+    .food-grid { grid-template-columns: 1fr; }
+    .gejala-grid { grid-template-columns: 1fr; }
+    .action-row { flex-direction: column; }
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    display: flex; align-items: center; gap: 12px;
+    color: var(--text-soft); font-size: .78rem; margin: 6px 0 18px;
+  }
+  .divider::before, .divider::after {
+    content: ''; flex: 1; height: 1px; background: var(--sage);
+  }
+
+  /* ── SECTION LABEL ── */
+  .section-label {
+    font-size: .75rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .5px;
+    color: var(--teal); margin-bottom: 14px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .section-label::after {
+    content: ''; flex: 1; height: 1px; background: var(--sage);
+  }
+
+  /* ── MOTIVASI ── */
+  .motivasi-box {
+    background: linear-gradient(135deg, var(--sage-light), var(--peach-light));
+    border-radius: var(--radius-sm);
+    padding: 18px 20px;
+    font-size: .88rem;
+    color: var(--text-mid);
+    line-height: 1.6;
+    border-left: 4px solid var(--teal);
+    margin-top: 4px;
+  }
+  .motivasi-box strong { color: var(--teal-dark); }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════ PAGE: FORM ══════════════════════════════ -->
+<div id="page-form" class="page active">
+  <header>
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 2C9.243 2 7 4.243 7 7v1H5a2 2 0 00-2 2v11a2 2 0 002 2h14a2 2 0 002-2V10a2 2 0 00-2-2h-2V7c0-2.757-2.243-5-5-5zm0 2c1.654 0 3 1.346 3 3v1H9V7c0-1.654 1.346-3 3-3zm1 11.723V17a1 1 0 11-2 0v-1.277a2 2 0 111.414-2.414A2 2 0 0113 15.723z"/></svg>
+    </div>
+    <h1>Nutri<span>Mama</span></h1>
+    <p>Pre-Pregnancy Risk Calculator & Planner</p>
+    <span class="tagline">🌿 Berbasis Standar Kemenkes RI</span>
+  </header>
+
+  <div class="steps-bar">
+    <div class="step-dot active" id="dot1"></div>
+    <div class="step-line"></div>
+    <div class="step-dot" id="dot2"></div>
+    <div class="step-line"></div>
+    <div class="step-dot" id="dot3"></div>
+  </div>
+
+  <div class="container">
+
+    <!-- CARD 1: PROFIL -->
+    <div class="card" style="animation-delay:.05s">
+      <div class="card-header">
+        <div class="card-icon green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#3fb87a" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        </div>
+        <div>
+          <div class="card-title">Data Profil</div>
+          <div class="card-subtitle">Informasi dasar kamu</div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="field">
+          <label>Nama <span>(opsional)</span></label>
+          <div class="input-wrap">
+            <input type="text" id="nama" placeholder="cth: Siti Rahayu">
+          </div>
+        </div>
+        <div class="field">
+          <label>Usia <span>(tahun)</span></label>
+          <div class="input-wrap">
+            <input type="number" id="usia" placeholder="25" min="15" max="49">
+            <span class="unit">thn</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Status</label>
+        <div class="input-wrap">
+          <select id="status">
+            <option value="">-- Pilih status kamu --</option>
+            <option value="remaja">Remaja Putri (15–24 thn)</option>
+            <option value="catin">Calon Pengantin</option>
+            <option value="pra">Wanita yang Merencanakan Kehamilan</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 2: ANTROPOMETRI -->
+    <div class="card" style="animation-delay:.12s">
+      <div class="card-header">
+        <div class="card-icon blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#4a9e95" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18M8 17V9m4 8V5m4 12v-6"/></svg>
+        </div>
+        <div>
+          <div class="card-title">Data Antropometri</div>
+          <div class="card-subtitle">Ukuran tubuhmu saat ini</div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="field">
+          <label>Berat Badan</label>
+          <div class="input-wrap">
+            <input type="number" id="bb" placeholder="52" step="0.1" min="30" max="150">
+            <span class="unit">kg</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Tinggi Badan</label>
+          <div class="input-wrap">
+            <input type="number" id="tb" placeholder="158" step="0.1" min="100" max="220">
+            <span class="unit">cm</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Lingkar Lengan Atas (LiLA)</label>
+        <div class="input-wrap">
+          <input type="number" id="lila" placeholder="24.5" step="0.1" min="10" max="50">
+          <span class="unit">cm</span>
+        </div>
+        <div class="hint">💡 Diukur pada titik tengah lengan kiri atas saat rileks</div>
+      </div>
+    </div>
+
+    <!-- CARD 3: ANEMIA -->
+    <div class="card" style="animation-delay:.18s">
+      <div class="card-header">
+        <div class="card-icon pink">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#e05a5a" stroke-width="2" stroke-linecap="round"><path d="M12 2a9 9 0 00-9 9c0 5.25 9 13 9 13s9-7.75 9-13a9 9 0 00-9-9z"/><circle cx="12" cy="11" r="3"/></svg>
+        </div>
+        <div>
+          <div class="card-title">Deteksi Anemia</div>
+          <div class="card-subtitle">Pilih cara input yang kamu miliki</div>
+        </div>
+      </div>
+
+      <div class="toggle-group">
+        <button class="toggle-btn active" id="btn-hb" onclick="switchAnemia('hb')">🔬 Kadar Hemoglobin</button>
+        <button class="toggle-btn" id="btn-gejala" onclick="switchAnemia('gejala')">📋 Kuesioner Gejala</button>
+      </div>
+
+      <!-- HB INPUT -->
+      <div id="panel-hb">
+        <div class="field">
+          <label>Kadar Hemoglobin (Hb)</label>
+          <div class="input-wrap">
+            <input type="number" id="hb" placeholder="12.5" step="0.1" min="5" max="20">
+            <span class="unit">g/dL</span>
+          </div>
+          <div class="hint">Normal WUS: ≥ 12.0 g/dL</div>
+        </div>
+      </div>
+
+      <!-- GEJALA 5L -->
+      <div id="panel-gejala" style="display:none">
+        <p style="font-size:.84rem;color:var(--text-mid);margin-bottom:14px;line-height:1.55;">Centang gejala yang sering kamu rasakan dalam 1 bulan terakhir:</p>
+        <div class="gejala-grid">
+          <div class="gejala-item" onclick="toggleGejala(this,'lesu')">
+            <div class="check-box"></div>
+            <div>
+              <div class="gejala-name">😪 Lesu</div>
+              <div class="gejala-sub">Kurang bersemangat</div>
+            </div>
+          </div>
+          <div class="gejala-item" onclick="toggleGejala(this,'lelah')">
+            <div class="check-box"></div>
+            <div>
+              <div class="gejala-name">😩 Lelah</div>
+              <div class="gejala-sub">Mudah kelelahan</div>
+            </div>
+          </div>
+          <div class="gejala-item" onclick="toggleGejala(this,'letih')">
+            <div class="check-box"></div>
+            <div>
+              <div class="gejala-name">🥱 Letih</div>
+              <div class="gejala-sub">Tubuh terasa berat</div>
+            </div>
+          </div>
+          <div class="gejala-item" onclick="toggleGejala(this,'lemah')">
+            <div class="check-box"></div>
+            <div>
+              <div class="gejala-name">💫 Lemah</div>
+              <div class="gejala-sub">Tenaga berkurang</div>
+            </div>
+          </div>
+          <div class="gejala-item" onclick="toggleGejala(this,'lalai')">
+            <div class="check-box"></div>
+            <div>
+              <div class="gejala-name">🌀 Lalai</div>
+              <div class="gejala-sub">Sulit berkonsentrasi</div>
+            </div>
+          </div>
+        </div>
+        <p id="gejala-count" style="font-size:.8rem;color:var(--text-soft);margin-top:10px;">0 dari 5 gejala dipilih</p>
+      </div>
+    </div>
+
+    <!-- ERROR MSG -->
+    <div id="error-msg" style="display:none;background:#fdeaea;color:#c0392b;padding:12px 18px;border-radius:var(--radius-sm);font-size:.86rem;margin-bottom:16px;border:1px solid #f5b7b7;"></div>
+
+    <button class="btn btn-primary" onclick="hitung()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      Hitung Risiko Saya
+    </button>
+
+  </div><!-- /container -->
+</div><!-- /page-form -->
+
+
+<!-- ══════════════════════════════ PAGE: RESULT ══════════════════════════════ -->
+<div id="page-result" class="page">
+  <header style="padding-top:36px">
+    <div class="logo-icon" style="width:48px;height:48px;border-radius:14px">
+      <svg viewBox="0 0 24 24"><path d="M12 2C9.243 2 7 4.243 7 7v1H5a2 2 0 00-2 2v11a2 2 0 002 2h14a2 2 0 002-2V10a2 2 0 00-2-2h-2V7c0-2.757-2.243-5-5-5zm0 2c1.654 0 3 1.346 3 3v1H9V7c0-1.654 1.346-3 3-3zm1 11.723V17a1 1 0 11-2 0v-1.277a2 2 0 111.414-2.414A2 2 0 0113 15.723z"/></svg>
+    </div>
+    <h1 style="font-size:1.6rem">Nutri<span style="color:var(--peach);font-style:italic">Mama</span></h1>
+    <p id="result-sapa" style="margin-top:6px;font-size:.9rem;color:var(--text-soft)"></p>
+  </header>
+
+  <div class="container">
+
+    <!-- RISK HERO -->
+    <div class="result-hero" id="risk-hero">
+      <span class="risk-emoji" id="risk-emoji">🌿</span>
+      <div class="risk-label" id="risk-label">Risiko Rendah</div>
+      <div class="risk-desc" id="risk-desc">Seluruh parameter dalam kondisi normal</div>
+    </div>
+
+    <!-- METRICS -->
+    <div class="metrics-grid">
+      <div class="metric-card" id="mc-imt">
+        <div class="metric-val" id="val-imt">—</div>
+        <div class="metric-name">IMT</div>
+        <div class="metric-status" id="st-imt">—</div>
+      </div>
+      <div class="metric-card" id="mc-lila">
+        <div class="metric-val" id="val-lila">—</div>
+        <div class="metric-name">LiLA (cm)</div>
+        <div class="metric-status" id="st-lila">—</div>
+      </div>
+      <div class="metric-card" id="mc-hb">
+        <div class="metric-val" id="val-hb">—</div>
+        <div class="metric-name">Status Hb</div>
+        <div class="metric-status" id="st-hb">—</div>
+      </div>
+    </div>
+
+    <!-- MOTIVASI -->
+    <div class="card" style="animation-delay:.15s;padding:22px 26px">
+      <div class="motivasi-box" id="motivasi-box">
+        Memuat rekomendasi...
+      </div>
+    </div>
+
+    <!-- REKOMENDASI MAKANAN -->
+    <div class="card rec-section">
+      <div class="rec-title">🥗 Rekomendasi Pangan Lokal</div>
+      <p style="font-size:.83rem;color:var(--text-soft);margin-bottom:16px">Pilihan makanan tinggi zat besi & padat energi dari bahan sekitarmu:</p>
+      <div class="food-grid" id="food-grid">
+        <!-- populated by JS -->
+      </div>
+    </div>
+
+    <!-- TIPS -->
+    <div class="card" style="animation-delay:.25s">
+      <div class="rec-title">💡 Tips Gizi Harian</div>
+      <ul class="tip-list" id="tip-list">
+        <!-- populated by JS -->
+      </ul>
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="action-row">
+      <button class="btn btn-secondary" onclick="resetApp()">
+        ← Hitung Ulang
+      </button>
+      <button class="btn btn-primary" onclick="printResult()">
+        🖨️ Simpan / Cetak
+      </button>
+    </div>
+
+    <p style="text-align:center;font-size:.75rem;color:var(--text-soft);margin-top:24px;line-height:1.7">
+      Hasil ini bersifat skrining mandiri, bukan diagnosis medis.<br>
+      Konsultasikan dengan tenaga kesehatan untuk penanganan lebih lanjut.
+    </p>
+
+  </div>
+</div><!-- /page-result -->
+
+
+<script>
+/* ══ STATE ══ */
+let anemiaMode = 'hb';
+const gejalaChecked = new Set();
+
+/* ══ UI HELPERS ══ */
+function show(id) { document.getElementById(id).style.display = 'block'; }
+function hide(id) { document.getElementById(id).style.display = 'none'; }
+
+function switchAnemia(mode) {
+  anemiaMode = mode;
+  document.getElementById('btn-hb').classList.toggle('active', mode === 'hb');
+  document.getElementById('btn-gejala').classList.toggle('active', mode === 'gejala');
+  document.getElementById('panel-hb').style.display = mode === 'hb' ? 'block' : 'none';
+  document.getElementById('panel-gejala').style.display = mode === 'gejala' ? 'block' : 'none';
+}
+
+function toggleGejala(el, key) {
+  if (gejalaChecked.has(key)) { gejalaChecked.delete(key); el.classList.remove('checked'); el.querySelector('.check-box').textContent = ''; }
+  else { gejalaChecked.add(key); el.classList.add('checked'); el.querySelector('.check-box').textContent = '✓'; }
+  document.getElementById('gejala-count').textContent = gejalaChecked.size + ' dari 5 gejala dipilih';
+}
+
+/* ══ CALCULATION ══ */
+function hitung() {
+  const nama   = document.getElementById('nama').value.trim();
+  const usia   = parseFloat(document.getElementById('usia').value);
+  const status = document.getElementById('status').value;
+  const bb     = parseFloat(document.getElementById('bb').value);
+  const tb     = parseFloat(document.getElementById('tb').value);
+  const lila   = parseFloat(document.getElementById('lila').value);
+  const hb     = parseFloat(document.getElementById('hb').value);
+  const errEl  = document.getElementById('error-msg');
+
+  // Validation
+  const missing = [];
+  if (!usia || usia < 15 || usia > 49) missing.push('Usia (15–49 tahun)');
+  if (!status) missing.push('Status');
+  if (!bb) missing.push('Berat Badan');
+  if (!tb) missing.push('Tinggi Badan');
+  if (!lila) missing.push('LiLA');
+  if (anemiaMode === 'hb' && !hb) missing.push('Kadar Hb');
+
+  if (missing.length) {
+    errEl.textContent = '⚠️ Mohon lengkapi: ' + missing.join(', ');
+    errEl.style.display = 'block';
+    errEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  errEl.style.display = 'none';
+
+  const imt = bb / ((tb / 100) ** 2);
+
+  // IMT kategori
+  let imtStatus, imtClass;
+  if (imt < 18.5) { imtStatus = 'Kurus'; imtClass = 'warn'; }
+  else if (imt <= 25.0) { imtStatus = 'Normal'; imtClass = 'ok'; }
+  else { imtStatus = 'Berat Lebih'; imtClass = 'warn'; }
+
+  // KEK
+  const kek = lila < 23.5;
+  const lilaClass = kek ? 'bad' : 'ok';
+  const lilaStatus = kek ? 'KEK' : 'Normal';
+
+  // Anemia
+  let anemia = false;
+  let hbDisplay = '—';
+  if (anemiaMode === 'hb') {
+    anemia = hb < 12.0;
+    hbDisplay = hb.toFixed(1);
+  } else {
+    anemia = gejalaChecked.size >= 3;
+    hbDisplay = gejalaChecked.size + '/5 gejala';
+  }
+  const hbClass = anemia ? 'bad' : 'ok';
+  const hbStatus = anemia ? 'Anemia' : 'Normal';
+
+  // Risk level
+  let risk;
+  if (kek || anemia) risk = 'high';
+  else if (imt < 18.5) risk = 'medium';
+  else risk = 'low';
+
+  renderResult({ nama, usia, status, imt, imtStatus, imtClass, lila, lilaStatus, lilaClass, hbDisplay, hbStatus, hbClass, anemia, kek, risk });
+}
+
+/* ══ DATA ══ */
+const FOODS_HIGH = [
+  { emoji: '🥬', name: 'Daun Kelor', why: 'Zat besi & kalsium tinggi' },
+  { emoji: '🫀', name: 'Hati Ayam', why: 'Sumber besi heme terbaik' },
+  { emoji: '🐟', name: 'Ikan Teri', why: 'Kalsium & protein lokal' },
+  { emoji: '🌿', name: 'Bayam Merah', why: 'Zat besi & folat' },
+  { emoji: '🫘', name: 'Kacang Merah', why: 'Protein & zat besi nabati' },
+  { emoji: '🥚', name: 'Telur Ayam', why: 'Protein & vitamin B12' },
+];
+const FOODS_ENERGY = [
+  { emoji: '🍠', name: 'Ubi Jalar', why: 'Padat energi & beta karoten' },
+  { emoji: '🌽', name: 'Jagung', why: 'Karbohidrat & vitamin B' },
+  { emoji: '🥑', name: 'Alpukat', why: 'Lemak sehat & folat' },
+  { emoji: '🥜', name: 'Kacang Tanah', why: 'Energi & vitamin E' },
+  { emoji: '🍌', name: 'Pisang Kepok', why: 'Kalium & karbohidrat' },
+  { emoji: '🧆', name: 'Tempe', why: 'Protein nabati & probiotik' },
+];
+
+const TIPS_HIGH = [
+  'Konsumsi makanan tinggi zat besi minimal 2 porsi per hari, seperti hati ayam atau ikan teri.',
+  'Minum teh atau kopi hindari saat makan, karena dapat menghambat penyerapan zat besi.',
+  'Konsumsi vitamin C (jeruk, tomat) bersamaan dengan makanan sumber zat besi untuk meningkatkan penyerapan.',
+  'Pertimbangkan suplementasi zat besi setelah berkonsultasi dengan bidan atau dokter.',
+  'Timbang berat badan setiap 2 minggu untuk memantau perkembangan status gizimu.',
+];
+const TIPS_MED = [
+  'Tambahkan 1–2 porsi makanan padat kalori ke menu harianmu, seperti alpukat atau kacang-kacangan.',
+  'Makan dengan porsi kecil namun sering (5–6x sehari) agar asupan energi tercapai tanpa merasa begah.',
+  'Catat asupan makan harian untuk mengetahui kecukupan energi dan proteinmu.',
+  'Lakukan cek LiLA dan Hb secara berkala di Puskesmas terdekat.',
+];
+const TIPS_LOW = [
+  'Pertahankan pola makan seimbang dengan variasi sumber protein, sayur, dan buah setiap hari.',
+  'Lakukan aktivitas fisik ringan 30 menit per hari seperti jalan kaki atau senam ringan.',
+  'Mulai konsumsi asam folat 400 mcg per hari minimal 3 bulan sebelum kehamilan.',
+  'Pantau status gizimu setiap 3 bulan sekali untuk memastikan kondisi tetap optimal.',
+];
+
+const MOTIVASI_HIGH = (nama) => `Hei${nama ? ', <strong>' + nama + '</strong>' : ''} 💛 — kamu sudah selangkah lebih maju dengan menyadari kondisi ini sejak sekarang. Perbaikan gizi sebelum kehamilan adalah investasi terbaik untuk kesehatan calon buah hatimu. <strong>Yuk mulai dari hal kecil hari ini</strong> — tambahkan sepiring sayur hijau dan lauk berprotein di meja makanmu!`;
+const MOTIVASI_MED = (nama) => `Semangat${nama ? ', <strong>' + nama + '</strong>' : ''} 🌼 — status gizimu sudah lumayan, tinggal sedikit lagi mencapai kondisi ideal. Dengan menambah asupan energi dari makanan bergizi, kamu bisa memperkuat kesiapan tubuhmu. <strong>Kamu pasti bisa!</strong>`;
+const MOTIVASI_LOW = (nama) => `Luar biasa${nama ? ', <strong>' + nama + '</strong>' : ''} 🌿 — kondisi gizimu sudah dalam kategori aman! Pertahankan kebiasaan makan sehatmu dan terus jaga semangat. <strong>Tubuh yang sehat adalah hadiah terbaik untuk generasi selanjutnya.</strong>`;
+
+function renderResult({ nama, usia, status, imt, imtStatus, imtClass, lila, lilaStatus, lilaClass, hbDisplay, hbStatus, hbClass, anemia, kek, risk }) {
+  // sapa
+  document.getElementById('result-sapa').textContent = nama ? 'Halo, ' + nama + ' 👋' : 'Hasil Skrining Risiko BBLR';
+
+  // hero
+  const hero = document.getElementById('risk-hero');
+  hero.className = 'result-hero risk-' + risk;
+  const configs = {
+    high:   { emoji: '⚠️', label: 'Risiko Tinggi BBLR', desc: 'Perlu perhatian & tindak lanjut segera' },
+    medium: { emoji: '🟡', label: 'Risiko Sedang BBLR',  desc: 'Perlu peningkatan asupan energi & gizi' },
+    low:    { emoji: '✅', label: 'Risiko Rendah BBLR',  desc: 'Kondisi gizi dalam batas aman' },
+  };
+  document.getElementById('risk-emoji').textContent = configs[risk].emoji;
+  document.getElementById('risk-label').textContent = configs[risk].label;
+  document.getElementById('risk-desc').textContent  = configs[risk].desc;
+
+  // metrics
+  const mc_imt = document.getElementById('mc-imt');
+  mc_imt.className = 'metric-card ' + imtClass;
+  document.getElementById('val-imt').textContent = imt.toFixed(1);
+  document.getElementById('st-imt').textContent  = imtStatus;
+
+  const mc_lila = document.getElementById('mc-lila');
+  mc_lila.className = 'metric-card ' + lilaClass;
+  document.getElementById('val-lila').textContent = lila.toFixed(1);
+  document.getElementById('st-lila').textContent  = lilaStatus;
+
+  const mc_hb = document.getElementById('mc-hb');
+  mc_hb.className = 'metric-card ' + hbClass;
+  document.getElementById('val-hb').textContent = hbDisplay;
+  document.getElementById('st-hb').textContent  = hbStatus;
+
+  // motivasi
+  const motivasiFn = risk === 'high' ? MOTIVASI_HIGH : risk === 'medium' ? MOTIVASI_MED : MOTIVASI_LOW;
+  document.getElementById('motivasi-box').innerHTML = motivasiFn(nama);
+
+  // foods
+  const foods = risk === 'high'
+    ? [...FOODS_HIGH.slice(0, 4)]
+    : risk === 'medium'
+    ? [...FOODS_ENERGY.slice(0, 2), ...FOODS_HIGH.slice(0, 2)]
+    : [...FOODS_ENERGY.slice(0, 2), ...FOODS_HIGH.slice(0, 2)];
+  document.getElementById('food-grid').innerHTML = foods.map(f =>
+    `<div class="food-card">
+      <div class="food-emoji">${f.emoji}</div>
+      <div>
+        <div class="food-name">${f.name}</div>
+        <div class="food-why">${f.why}</div>
+      </div>
+    </div>`
+  ).join('');
+
+  // tips
+  const tips = risk === 'high' ? TIPS_HIGH : risk === 'medium' ? TIPS_MED : TIPS_LOW;
+  document.getElementById('tip-list').innerHTML = tips.map((t, i) =>
+    `<li><div class="tip-dot">${i + 1}</div><span>${t}</span></li>`
+  ).join('');
+
+  // switch page
+  document.getElementById('page-form').classList.remove('active');
+  document.getElementById('page-result').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetApp() {
+  document.getElementById('page-result').classList.remove('active');
+  document.getElementById('page-form').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function printResult() { window.print(); }
+</script>
+
+<style>
+@media print {
+  body::before, body::after { display: none; }
+  .action-row, header .logo-icon { display: none; }
+  .card, .result-hero, .metrics-grid { break-inside: avoid; }
+}
+</style>
+
+</body>
+</html>
